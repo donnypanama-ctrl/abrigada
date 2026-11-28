@@ -801,6 +801,14 @@ const cloud=(function(){
       siva:false,pago:'Transferencia o Bizum.',cond:'',est:'pendiente',pagos:[]});
     ch=true;
   }
+  // 5) (28/11/2026, Donny) Albaranes de Alfredo Pasta: pasar a albarán los presupuestos aceptados LB-2026-001 y LB-2026-003.
+  [['imp-lb001','imp-alb-lb001'],['imp-lb003','imp-alb-lb003']].forEach(([pid,aid])=>{
+    const p=S.docs.find(d=>d.id===pid);
+    if(!p||p.del||p.est!=='aceptado'||p.pasado||S.docs.some(d=>d.id===aid))return;
+    const a={id:aid,u:now(),t:'A',num:nextNum('A'),f:today(),cl:Object.assign({},p.cl),asunto:p.asunto,desc:p.desc,l:(p.l||[]).map(x=>Object.assign({},x)),
+      siva:p.siva,pago:p.pago,cond:'',est:'pendiente',pagos:(p.pagos||[]).map(x=>Object.assign({},x)),dePres:p.num};
+    S.docs.push(a);p.pasado=a.num;p.u=now();ch=true;
+  });
   if(ch)saveLocal();
 })();
 
